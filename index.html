@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Idea Gazette — Vol. MCMXXVI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper:       #f5e9ca;
+      --paper-dark:  #e8d5a3;
+      --paper-aged:  #efe0b5;
+      --ink:         #140a00;
+      --ink-faded:   #3d2b1f;
+      --sepia:       #8b6914;
+      --sepia-light: #c4972a;
+      --sepia-dark:  #5c3d0a;
+      --border:      #7a5620;
+      --red:         #8b1a1a;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at center, #3a2710 0%, #1c0f04 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 50px 20px 80px;
+      font-family: 'Special Elite', cursive;
+    }
+
+    /* ── BROADSHEET PAPER ── */
+    .broadsheet {
+      width: 100%;
+      max-width: 820px;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px, transparent 29px,
+          rgba(139,105,20,.04) 29px, rgba(139,105,20,.04) 30px
+        ),
+        radial-gradient(ellipse at 30% 20%, #fdf5de 0%, #f5e9ca 40%, #e8d0a0 100%);
+      position: relative;
+      box-shadow:
+        0 0 0 2px  var(--sepia-dark),
+        0 0 0 7px  var(--paper-aged),
+        0 0 0 9px  var(--sepia-dark),
+        0 0 0 14px rgba(92,61,10,.25),
+        0 30px 80px rgba(0,0,0,.85);
+    }
+
+    /* grain overlay via inline SVG filter */
+    .broadsheet::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      mix-blend-mode: multiply;
+    }
+
+    .inner {
+      position: relative;
+      z-index: 10;
+      padding: 44px 56px 50px;
+    }
+
+    /* ── MASTHEAD ── */
+    .masthead { text-align: center; margin-bottom: 6px; }
+
+    .mast-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IM Fell English', serif;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--ink-faded);
+      margin-bottom: 10px;
+    }
+
+    .mast-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 68px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+    }
+
+    .mast-rule {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 10px 0 8px;
+    }
+    .mast-rule::before,
+    .mast-rule::after {
+      content: '';
+      flex: 1;
+      height: 3px;
+      border-top: 1px solid var(--sepia-dark);
+      border-bottom: 1px solid var(--sepia-dark);
+    }
+    .mast-rule-text {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--sepia-dark);
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .mast-bottom-rule {
+      border: none;
+      border-top: 3px double var(--sepia-dark);
+      margin-top: 14px;
+    }
+
+    /* ── ORNAMENTS ── */
+    .ornament {
+      text-align: center;
+      color: var(--sepia);
+      font-size: 22px;
+      letter-spacing: 10px;
+      margin: 22px 0;
+    }
+
+    .fleuron-rule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 28px 0;
+    }
+    .fleuron-rule::before,
+    .fleuron-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+    }
+    .fleuron-rule span { color: var(--sepia); font-size: 18px; }
+
+    /* ── PAGE VISIBILITY ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── FORM LAYOUT ── */
+    .form-wrap { max-width: 430px; margin: 0 auto; }
+
+    .section-head {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      text-align: center;
+      color: var(--ink-faded);
+      font-size: 13px;
+      margin-bottom: 28px;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--sepia-dark);
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: rgba(255,255,255,.35);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--sepia-dark);
+      color: var(--ink);
+      font-family: 'Special Elite', cursive;
+      font-size: 14px;
+      outline: none;
+      transition: background .2s, box-shadow .2s;
+    }
+    .field-input:focus {
+      background: rgba(255,255,255,.65);
+      box-shadow: 0 2px 10px rgba(139,105,20,.18);
+    }
+    .field-input::placeholder { color: rgba(61,43,31,.35); font-style: italic; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .check-row input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--sepia-dark); cursor: pointer; }
+    .check-row label {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-faded);
+      cursor: pointer;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-ink {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      font-family: 'Special Elite', cursive;
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      transition: background .2s, letter-spacing .2s;
+    }
+    .btn-ink::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(245,233,202,.15);
+      pointer-events: none;
+    }
+    .btn-ink:hover  { background: var(--sepia-dark); letter-spacing: 5px; }
+    .btn-ink:active { transform: translateY(1px); }
+
+    .switch-note {
+      text-align: center;
+      margin-top: 20px;
+      font-family: 'IM Fell English', serif;
+      font-size: 13px;
+      color: var(--ink-faded);
+    }
+    .switch-note a {
+      color: var(--sepia-dark);
+      text-decoration: none;
+      border-bottom: 1px solid var(--sepia-light);
+      cursor: pointer;
+    }
+    .switch-note a:hover { color: var(--sepia); }
+
+    /* ── FLASH MESSAGES ── */
+    .flash {
+      padding: 10px 15px;
+      margin-bottom: 20px;
+      font-family: 'IM Fell English', serif;
+      font-size: 13px;
+      font-style: italic;
+      border-left: 3px solid;
+    }
+    .flash.error   { border-color: var(--red);       color: var(--red);        background: rgba(139,26,26,.06);  }
+    .flash.success { border-color: var(--sepia-dark); color: var(--sepia-dark); background: rgba(139,105,20,.07); }
+    .flash.hidden  { display: none; }
+
+    /* ── MAIN PAGE ── */
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 13px;
+      margin-bottom: 24px;
+    }
+    .user-bar-info {
+      font-family: 'IM Fell English', serif;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--ink-faded);
+    }
+    .user-bar-info strong { font-style: normal; color: var(--ink); }
+
+    .btn-exit {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 5px 16px;
+      font-family: 'Special Elite', cursive;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-faded);
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .btn-exit:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .welcome-box {
+      border: 2px solid var(--sepia-dark);
+      padding: 22px 30px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 32px;
+    }
+    .welcome-box::before,
+    .welcome-box::after {
+      content: '✦';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: var(--sepia);
+    }
+    .welcome-box::before { left: -11px; }
+    .welcome-box::after  { right: -11px; }
+
+    .welcome-box .eyebrow {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-faded);
+      margin-bottom: 6px;
+    }
+    .welcome-box .chamber-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 1px;
+    }
+
+    /* ── GENERATE BUTTON ── */
+    .gen-zone { text-align: center; margin: 36px 0 12px; }
+
+    .btn-generate {
+      display: inline-block;
+      position: relative;
+      padding: 22px 58px;
+      background: var(--paper-dark);
+      border: 2px solid var(--sepia-dark);
+      color: var(--ink);
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--sepia-dark);
+      transition: transform .2s, box-shadow .2s, background .2s, color .2s;
+    }
+    .btn-generate::before { content: '❧ '; }
+    .btn-generate::after  { content: ' ❦'; }
+    .btn-generate:hover {
+      background: var(--sepia-dark);
+      color: var(--paper);
+      box-shadow: 7px 7px 0 var(--ink);
+      transform: translate(-2px, -2px);
+    }
+    .btn-generate:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--sepia-dark);
+    }
+
+    .gen-caption {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 12px;
+      color: var(--ink-faded);
+      margin-top: 12px;
+    }
+
+    /* ── IDEA CARDS ── */
+    .ideas-wrap { margin-top: 34px; }
+
+    .ideas-dateline {
+      font-family: 'Special Elite', cursive;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--sepia-dark);
+      margin-bottom: 24px;
+    }
+
+    .idea-card {
+      border: 1px solid var(--border);
+      padding: 28px 32px 26px;
+      margin-bottom: 22px;
+      position: relative;
+      background: rgba(255,255,255,.12);
+      opacity: 0;
+      transform: translateY(12px);
+      animation: reveal .55s ease forwards;
+    }
+    .idea-card:nth-child(1) { animation-delay: .08s; }
+    .idea-card:nth-child(2) { animation-delay: .30s; }
+    .idea-card:nth-child(3) { animation-delay: .52s; }
+
+    @keyframes reveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .idea-card::before {
+      content: attr(data-num);
+      position: absolute;
+      top: -16px;
+      left: 24px;
+      background: var(--paper);
+      padding: 0 10px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--sepia);
+      line-height: 1;
+    }
+
+    /* corner ticks */
+    .cc {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+    }
+    .cc::before, .cc::after { content: ''; position: absolute; background: var(--border); }
+    .cc::before { width: 8px; height: 1px; }
+    .cc::after  { width: 1px; height: 8px; }
+    .cc.tl { top:5px; left:5px; }
+    .cc.tr { top:5px; right:5px; }
+    .cc.bl { bottom:5px; left:5px; }
+    .cc.br { bottom:5px; right:5px; }
+    .cc.tr::before { right:0; left:auto; }
+    .cc.tr::after  { right:0; left:auto; }
+    .cc.bl::before { bottom:0; top:auto; }
+    .cc.bl::after  { bottom:0; top:auto; }
+    .cc.br::before { bottom:0; top:auto; right:0; left:auto; }
+    .cc.br::after  { bottom:0; top:auto; right:0; left:auto; }
+
+    .idea-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .idea-body {
+      font-family: 'IM Fell English', serif;
+      font-size: 14.5px;
+      color: var(--ink-faded);
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    .audience-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--sepia-dark);
+      margin-bottom: 7px;
+    }
+
+    .audience-text {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--ink);
+      padding: 9px 15px;
+      border-left: 3px solid var(--sepia);
+      background: rgba(139,105,20,.07);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    .page-footer {
+      text-align: center;
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 3px double var(--sepia-dark);
+    }
+    .footer-note {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 11.5px;
+      color: var(--ink-faded);
+      line-height: 1.8;
+      letter-spacing: .5px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .inner { padding: 28px 22px 36px; }
+      .mast-title { font-size: 42px; }
+      .mast-meta span:not(:first-child):not(:last-child) { display: none; }
+      .btn-generate { padding: 18px 30px; font-size: 14px; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="broadsheet">
+<div class="inner">
+
+  <!-- ══════════════ MASTHEAD ══════════════ -->
+  <header class="masthead">
+    <div class="mast-meta">
+      <span>ESTABLISHED MDCCCLXXXIV</span>
+      <span>THE OFFICIAL ORGAN OF INSPIRED MINDS</span>
+      <span>PRICE: ONE GOOD IDEA</span>
+    </div>
+    <div class="mast-title">The Idea Gazette</div>
+    <div class="mast-rule">
+      <span class="mast-rule-text">— Purveyors of Fine Notions &amp; Novel Conceits —</span>
+    </div>
+    <div class="mast-meta" style="margin-bottom:0">
+      <span id="today-date"></span>
+      <span>VOL. MCMXXVI &middot; NO. 7</span>
+      <span>LATE CITY EDITION</span>
+    </div>
+    <hr class="mast-bottom-rule">
+  </header>
+
+  <!-- ══════════════ LOGIN ══════════════ -->
+  <section id="page-login" class="page active">
+    <div class="ornament">✦ ✦ ✦</div>
+
+    <div class="form-wrap">
+      <div class="section-head">Subscriber Portal</div>
+      <div class="section-sub">Present your credentials to gain admittance</div>
+
+      <div id="login-flash" class="flash hidden"></div>
+
+      <div class="field">
+        <label class="field-label" for="l-email">Electronic Correspondence Address</label>
+        <input class="field-input" type="email" id="l-email"
+               placeholder="your.name@establishment.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label class="field-label" for="l-pass">Secret Passphrase</label>
+        <input class="field-input" type="password" id="l-pass"
+               placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password">
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="l-remember">
+        <label for="l-remember">Remember my particulars upon this device</label>
+      </div>
+      <button class="btn-ink" onclick="doLogin()">— Gain Entry —</button>
+
+      <div class="switch-note">
+        Not yet a subscriber?&ensp;<a onclick="goTo('register')">Register herewith</a>
+      </div>
+    </div>
+
+    <div class="ornament" style="margin-top:32px">✦ ✦ ✦</div>
+  </section>
+
+  <!-- ══════════════ REGISTER ══════════════ -->
+  <section id="page-register" class="page">
+    <div class="ornament">✦ ✦ ✦</div>
+
+    <div class="form-wrap">
+      <div class="section-head">New Subscription</div>
+      <div class="section-sub">Join the society of discerning idealists</div>
+
+      <div id="reg-flash" class="flash hidden"></div>
+
+      <div class="field">
+        <label class="field-label" for="r-name">Full Appellation</label>
+        <input class="field-input" type="text" id="r-name"
+               placeholder="Your Distinguished Name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label class="field-label" for="r-email">Electronic Correspondence Address</label>
+        <input class="field-input" type="email" id="r-email"
+               placeholder="your.name@establishment.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label class="field-label" for="r-pass">Chosen Passphrase</label>
+        <input class="field-input" type="password" id="r-pass"
+               placeholder="Minimum 6 characters" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label class="field-label" for="r-pass2">Confirm Passphrase</label>
+        <input class="field-input" type="password" id="r-pass2"
+               placeholder="Repeat your passphrase" autocomplete="new-password">
+      </div>
+      <button class="btn-ink" onclick="doRegister()">— Record My Particulars —</button>
+
+      <div class="switch-note">
+        Already a subscriber?&ensp;<a onclick="goTo('login')">Sign in here</a>
+      </div>
+    </div>
+
+    <div class="ornament" style="margin-top:32px">✦ ✦ ✦</div>
+  </section>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <section id="page-main" class="page">
+
+    <div class="user-bar">
+      <div class="user-bar-info">Greetings, <strong id="disp-name"></strong></div>
+      <button class="btn-exit" onclick="doLogout()">Depart</button>
+    </div>
+
+    <div class="welcome-box">
+      <div class="eyebrow">You have been admitted to the</div>
+      <div class="chamber-name">Chamber of Brilliant Notions</div>
+    </div>
+
+    <div class="gen-zone">
+      <button class="btn-generate" onclick="generateIdeas()">Illuminate My Mind</button>
+      <div class="gen-caption">Press the button to receive three freshly-minted app concepts</div>
+    </div>
+
+    <div id="ideas-wrap" class="ideas-wrap hidden">
+      <div class="fleuron-rule"><span>✦</span></div>
+      <div class="ideas-dateline">✦ &nbsp; This Day's Prescribed Notions &nbsp; ✦</div>
+      <div id="ideas-list"></div>
+    </div>
+
+    <div class="fleuron-rule" style="margin-top:40px"><span>❧</span></div>
+
+  </section>
+
+  <!-- ══════════════ FOOTER ══════════════ -->
+  <footer class="page-footer">
+    <div class="footer-note">
+      The Idea Gazette &middot; All Notions Reserved &middot; Est. MDCCCLXXXIV<br>
+      &ldquo;A mind once stretched by a new idea never returns to its original dimensions.&rdquo;
+    </div>
+  </footer>
+
+</div><!-- /inner -->
+</div><!-- /broadsheet -->
+
+<script>
+// ════════════════════════════════════════
+//  IDEAS POOL  (18 entries)
+// ════════════════════════════════════════
+const IDEAS = [
+  {
+    name: "The Midnight Botanist",
+    desc: "An application that correlates plant growth cycles with lunar phases and atmospheric pressure. Users photograph their plants daily; the system measures progress and generates personalised cultivation almanacs aligned to the old moon calendar.",
+    audience: "Amateur botanists, urban gardeners, and plant enthusiasts aged 25–45 who believe in traditional moon-gardening methods and seek empirical data to validate their intuitions."
+  },
+  {
+    name: "Confession Booth",
+    desc: "Anonymous voice messages that vanish after exactly 24 hours — digital secrets shared with strangers across the globe. No text, no usernames: only voices speaking truths into the void, and strangers' voices arriving in return.",
+    audience: "Young adults aged 18–30 seeking emotional release without social consequence, particularly those in high-pressure academic or professional environments."
+  },
+  {
+    name: "The Dead Letter Office",
+    desc: "A service for composing letters to your future self, sealed and delivered on dates of your choosing — one year hence, a decade away, or upon a named milestone. The interface feels deliberately antiquated, as though posting real correspondence through the postal service.",
+    audience: "Reflective individuals aged 25–50 interested in personal growth, legacy-thinking, and the philosophical examination of who they are slowly becoming."
+  },
+  {
+    name: "Heirloom Recipe Vault",
+    desc: "Preserve handwritten family recipes alongside voice recordings of elders narrating the stories behind each dish: the occasions it graced, the hands that first made it, and the memory it carries forward through generations.",
+    audience: "Multi-generational families aged 30–65, particularly those of immigrant backgrounds or cultures where food serves as the primary vessel of identity and inherited heritage."
+  },
+  {
+    name: "Strangers at Dawn",
+    desc: "Match early risers worldwide for spontaneous five-minute video coffee conversations at the exact moment of their local sunrise. No profiles, no filters — only two people watching the same world wake up from different hemispheres.",
+    audience: "Remote workers, digital nomads, and solitude-prone professionals aged 25–40 craving authentic human connection without the theatre of curated social media performance."
+  },
+  {
+    name: "The Antiquarian",
+    desc: "Photograph any old object — a brooch, a peculiar tool, a postmarked envelope — and receive its estimated era, probable provenance, historical context, and collector value. A pocket museum curator available at every estate sale and grandmother's attic.",
+    audience: "Antique hunters, estate sale devotees, and curiosity-cabinet enthusiasts aged 35–65 who delight in discovering the hidden stories that silent objects carry within them."
+  },
+  {
+    name: "Acoustic Atlas",
+    desc: "Record and deposit ambient soundscapes from locations worldwide — the precise sound of a Parisian café at noon, a Himalayan valley at dusk, a glacier that will not exist in thirty years. A living archive of the world's most vanishing voices.",
+    audience: "Sound designers, documentary filmmakers, ambient composers, and contemplative travelers aged 22–40 who understand that places have voices worth carefully preserving."
+  },
+  {
+    name: "Sleep Alchemy",
+    desc: "Transform each night's sleep data into a unique generative artwork delivered fresh each morning. Duration, depth, and interruptions become color, form, and movement — a visual journal of your unconscious hours, hung nightly in a private gallery.",
+    audience: "Tech-savvy creative professionals and quantified-self enthusiasts aged 25–45 who want their personal data to be beautiful and meaningful, not merely statistical and clinical."
+  },
+  {
+    name: "The Cartographer's Dream",
+    desc: "A collaborative world-building canvas where strangers construct fictional geographies together — naming mountain ranges, inventing lost civilisations, writing brief histories for imagined places. Each completed canvas becomes a shared mythology.",
+    audience: "Fantasy writers, tabletop game designers, world-builders, and creative collaborators aged 16–35 who yearn to make entirely imaginary places feel genuinely and completely real."
+  },
+  {
+    name: "Ghost Town Revival",
+    desc: "Point your device at any abandoned or historically-altered location and witness an augmented-reality overlay of its former life — archival photographs and reconstructions revealing what once proudly stood where ruin or vacancy now quietly exists.",
+    audience: "Urban explorers, architectural historians, and nostalgia-driven travelers aged 20–45 drawn to the melancholy poetry of what was and what remains stubbornly behind."
+  },
+  {
+    name: "The Symposium",
+    desc: "Structured philosophical debates between strangers, each session assigned a profound question and refereed by an impartial AI that prevents logical fallacies and ensures every voice is properly heard. Points awarded on quality of reasoning, not rhetorical volume.",
+    audience: "Philosophy graduates, intellectual discourse seekers, and the intellectually restless aged 18–40 who miss the lost art of rigorous and genuinely civil public disagreement."
+  },
+  {
+    name: "The Barometer",
+    desc: "A crowdsourced emotional weather report for cities and neighbourhoods. Users contribute their anonymous daily mood; the data aggregates into a living emotional map — so you know how your city truly feels before you ever step outside your door.",
+    audience: "Empathetic urban dwellers, mental health advocates, social researchers, and community-minded citizens aged 25–45 who understand cities as living, breathing, feeling organisms."
+  },
+  {
+    name: "The Naturalist's Field Guide",
+    desc: "Photograph wild plants encountered on your daily walks and receive identification, edibility ratings, seasonal availability, preparation methods, and ecological role — a pocket naturalist for the modern forager navigating the border between city and wilderness.",
+    audience: "Hikers, foragers, survivalists, and nature-curious urbanites aged 25–55 who sense that knowing what grows around them is itself a profound and necessary form of literacy."
+  },
+  {
+    name: "Dream Archaeology",
+    desc: "Log dreams immediately upon waking — fragmented and surreal, whatever arrives — and over months the application excavates recurring symbols, characters, locations, and emotional textures, building a personalised mythology of your own unconscious mind.",
+    audience: "Psychology enthusiasts, Jungian-curious introspectives, creative writers, and self-aware dreamers aged 20–40 who believe the interior life deserves rigorous, sustained, and serious attention."
+  },
+  {
+    name: "The Correspondent",
+    desc: "A pen-pal matching system designed to restore the lost pleasure of written correspondence. Matches are made on temperament and interest; letters are composed in-app but printed and posted physically, arriving days later with all the weight of genuine anticipation.",
+    audience: "Romantics, slow-living advocates, and anyone aged 20–50 who has ever felt that digital communication moves far too quickly to be truly and properly felt by its recipients."
+  },
+  {
+    name: "The Almanac of You",
+    desc: "At year's end, the application analyses twelve months of your voluntary data — moods, activities, decisions, and outcomes — producing a beautifully typeset annual report: patterns discovered, tendencies named, a portrait of exactly who you were this year.",
+    audience: "Data-driven self-improvers, introspective high-achievers, and quantified-self practitioners aged 28–45 who wish to treat their own life with the seriousness of a business they are genuinely committed to understanding."
+  },
+  {
+    name: "Night Shift Chronicles",
+    desc: "A private community for those who labour while the world sleeps — nurses, bakers, programmers, night security, long-haul drivers. Shared rituals for the nocturnal: silent check-ins at 3 a.m., recipes suited to odd hours, solidarity across time zones.",
+    audience: "Night shift workers across all industries aged 20–50 who experience the particular and rarely-acknowledged loneliness of existing perpetually out of phase with the daylit social world."
+  },
+  {
+    name: "The Memory Palace",
+    desc: "Build a three-dimensional virtual dwelling populated entirely with objects representing your own memories. Walk through your past as architecture; leave empty rooms for future memories not yet made. Equal parts journal, spatial meditation, and living autobiography.",
+    audience: "Memory keepers, creative writers, those navigating grief, and introspective individuals aged 22–55 who think in images and need their inner life to take up visible and inhabitable space."
+  }
+];
+
+// ════════════════════════════════════════
+//  DATE
+// ════════════════════════════════════════
+const MONTHS = ["January","February","March","April","May","June",
+                "July","August","September","October","November","December"];
+const now = new Date();
+document.getElementById('today-date').textContent =
+  MONTHS[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+
+// ════════════════════════════════════════
+//  AUTH HELPERS
+// ════════════════════════════════════════
+const USERS_KEY   = 'gazette_users';
+const SESSION_KEY = 'gazette_session';
+const REMEMBER_KEY= 'gazette_remember';
+
+const getUsers  = ()  => JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
+const saveUsers = u   => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+
+function setSession(email, remember) {
+  const u = getUsers()[email];
+  const s = JSON.stringify({ email, name: u.name });
+  sessionStorage.setItem(SESSION_KEY, s);
+  if (remember) { localStorage.setItem(REMEMBER_KEY, s); }
+  else          { localStorage.removeItem(REMEMBER_KEY); }
+}
+
+function getSession() {
+  let s = sessionStorage.getItem(SESSION_KEY);
+  if (s) return JSON.parse(s);
+  s = localStorage.getItem(REMEMBER_KEY);
+  if (s) { sessionStorage.setItem(SESSION_KEY, s); return JSON.parse(s); }
+  return null;
+}
+
+function clearSession() {
+  sessionStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(REMEMBER_KEY);
+}
+
+// ════════════════════════════════════════
+//  PAGE NAV
+// ════════════════════════════════════════
+function goTo(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  ['login-flash','reg-flash'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.className = 'flash hidden'; el.textContent = ''; }
+  });
+}
+
+function flash(id, msg, type) {
+  const el = document.getElementById(id);
+  el.className = 'flash ' + type;
+  el.textContent = msg;
+}
+
+// ════════════════════════════════════════
+//  AUTH ACTIONS
+// ════════════════════════════════════════
+function doRegister() {
+  const name  = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('r-pass').value;
+  const pass2 = document.getElementById('r-pass2').value;
+
+  if (!name)                return flash('reg-flash','Pray, furnish your full appellation.','error');
+  if (!email.includes('@')) return flash('reg-flash','A valid correspondence address is required.','error');
+  if (pass.length < 6)      return flash('reg-flash','Your passphrase must be at least 6 characters in length.','error');
+  if (pass !== pass2)       return flash('reg-flash','Your passphrases do not correspond with one another.','error');
+
+  const users = getUsers();
+  if (users[email]) return flash('reg-flash','This address is already registered with our establishment.','error');
+
+  users[email] = { name, email, password: pass };
+  saveUsers(users);
+  flash('reg-flash','Your subscription has been duly recorded. You may now sign in.','success');
+  setTimeout(() => goTo('login'), 1700);
+}
+
+function doLogin() {
+  const email    = document.getElementById('l-email').value.trim().toLowerCase();
+  const pass     = document.getElementById('l-pass').value;
+  const remember = document.getElementById('l-remember').checked;
+
+  if (!email) return flash('login-flash','Your correspondence address is required.','error');
+  if (!pass)  return flash('login-flash','Your passphrase is required.','error');
+
+  const users = getUsers();
+  const user  = users[email];
+  if (!user || user.password !== pass)
+    return flash('login-flash','The credentials provided do not match our records.','error');
+
+  setSession(email, remember);
+  enterMain(user.name);
+}
+
+function doLogout() {
+  clearSession();
+  document.getElementById('ideas-wrap').classList.add('hidden');
+  document.getElementById('ideas-list').innerHTML = '';
+  goTo('login');
+}
+
+function enterMain(name) {
+  document.getElementById('disp-name').textContent = name;
+  goTo('main');
+}
+
+// ════════════════════════════════════════
+//  IDEA GENERATOR
+// ════════════════════════════════════════
+const ROMAN = ['I', 'II', 'III'];
+
+function generateIdeas() {
+  const wrap = document.getElementById('ideas-wrap');
+  const list = document.getElementById('ideas-list');
+
+  // hide first so animations replay on repeat clicks
+  wrap.classList.add('hidden');
+  list.innerHTML = '';
+
+  const picks = [...IDEAS].sort(() => Math.random() - .5).slice(0, 3);
+
+  picks.forEach((idea, i) => {
+    const card = document.createElement('div');
+    card.className = 'idea-card';
+    card.dataset.num = ROMAN[i];
+    card.innerHTML = `
+      <span class="cc tl"></span><span class="cc tr"></span>
+      <span class="cc bl"></span><span class="cc br"></span>
+      <div class="idea-name">${idea.name}</div>
+      <div class="idea-body">${idea.desc}</div>
+      <div class="audience-label">✦ &nbsp; Target Readership</div>
+      <div class="audience-text">${idea.audience}</div>
+    `;
+    list.appendChild(card);
+  });
+
+  // double rAF ensures animation re-triggers on re-click
+  requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.remove('hidden')));
+}
+
+// ════════════════════════════════════════
+//  INIT — restore session if remembered
+// ════════════════════════════════════════
+(function init() {
+  const s = getSession();
+  if (s) enterMain(s.name);
+})();
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const id = document.querySelector('.page.active')?.id;
+  if (id === 'page-login')    doLogin();
+  if (id === 'page-register') doRegister();
+});
+</script>
+</body>
+</html>
