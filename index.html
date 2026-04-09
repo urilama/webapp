@@ -497,6 +497,88 @@
 
     .hidden { display: none !important; }
 
+    /* ── API KEY SECTION ── */
+    .api-key-zone {
+      margin-bottom: 26px;
+    }
+    .api-key-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      width: fit-content;
+      margin: 0 auto;
+    }
+    .api-key-toggle-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--sepia-dark);
+    }
+    .api-key-toggle-icon {
+      color: var(--sepia);
+      font-size: 12px;
+      transition: transform .2s;
+    }
+    .api-key-toggle-icon.open { transform: rotate(90deg); }
+
+    .api-key-panel {
+      margin-top: 12px;
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.1);
+    }
+    .api-key-note {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 11.5px;
+      color: var(--ink-faded);
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+    .api-key-row {
+      display: flex;
+      gap: 8px;
+    }
+    .api-key-row .field-input {
+      flex: 1;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .btn-save-key {
+      padding: 10px 18px;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      font-family: 'Special Elite', cursive;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s;
+    }
+    .btn-save-key:hover { background: var(--sepia-dark); }
+    .api-key-status {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 11px;
+      color: var(--sepia-dark);
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* ── BUTTON LOADING STATE ── */
+    .btn-generate:disabled {
+      opacity: .7;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: 5px 5px 0 var(--sepia-dark) !important;
+    }
+    .btn-generate.loading::before { content: '⧗ '; }
+    .btn-generate.loading::after  { content: ''; }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 600px) {
       .inner { padding: 28px 22px 36px; }
@@ -617,9 +699,30 @@
       <div class="chamber-name">Chamber of Brilliant Notions</div>
     </div>
 
+    <!-- API Key settings -->
+    <div class="api-key-zone">
+      <div class="api-key-toggle" onclick="toggleApiPanel()">
+        <span class="api-key-toggle-icon" id="api-toggle-icon">▶</span>
+        <span class="api-key-toggle-label" id="api-toggle-label">Configure AI Engine</span>
+      </div>
+      <div id="api-key-panel" class="api-key-panel hidden">
+        <div class="api-key-note">
+          Supply your Anthropic API key to receive freshly-composed ideas from the AI engine on every press.
+          Without a key, the Gazette draws from its pre-set repertoire of notions.
+          Your key is stored only in this browser and never transmitted elsewhere.
+        </div>
+        <div class="api-key-row">
+          <input class="field-input" type="password" id="api-key-input"
+                 placeholder="sk-ant-…" autocomplete="off">
+          <button class="btn-save-key" onclick="saveApiKey()">Save Key</button>
+        </div>
+        <div id="api-key-status" class="api-key-status"></div>
+      </div>
+    </div>
+
     <div class="gen-zone">
-      <button class="btn-generate" onclick="generateIdeas()">Illuminate My Mind</button>
-      <div class="gen-caption">Press the button to receive three freshly-minted app concepts</div>
+      <button class="btn-generate" id="btn-generate" onclick="generateIdeas()">Illuminate My Mind</button>
+      <div class="gen-caption" id="gen-caption">Press the button to receive three freshly-minted app concepts</div>
     </div>
 
     <div id="ideas-wrap" class="ideas-wrap hidden">
@@ -851,37 +954,146 @@ function enterMain(name) {
 }
 
 // ════════════════════════════════════════
+//  API KEY MANAGEMENT
+// ════════════════════════════════════════
+const API_KEY_STORAGE = 'gazette_api_key';
+
+function getApiKey()       { return localStorage.getItem(API_KEY_STORAGE) || ''; }
+function saveApiKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (!val) {
+    localStorage.removeItem(API_KEY_STORAGE);
+    setApiStatus('Key removed. Falling back to the pre-set repertoire.');
+  } else {
+    localStorage.setItem(API_KEY_STORAGE, val);
+    setApiStatus('Key saved. The AI engine stands ready.');
+    document.getElementById('api-key-input').value = '';
+  }
+  updateApiToggleLabel();
+}
+
+function setApiStatus(msg) {
+  document.getElementById('api-key-status').textContent = msg;
+  setTimeout(() => { document.getElementById('api-key-status').textContent = ''; }, 4000);
+}
+
+function toggleApiPanel() {
+  const panel = document.getElementById('api-key-panel');
+  const icon  = document.getElementById('api-toggle-icon');
+  const isHidden = panel.classList.toggle('hidden');
+  icon.classList.toggle('open', !isHidden);
+  if (!isHidden && getApiKey()) {
+    document.getElementById('api-key-input').placeholder = '(key already saved — paste new to replace)';
+  }
+}
+
+function updateApiToggleLabel() {
+  const lbl = document.getElementById('api-toggle-label');
+  lbl.textContent = getApiKey() ? 'AI Engine: Active ✦' : 'Configure AI Engine';
+}
+
+// ════════════════════════════════════════
 //  IDEA GENERATOR
 // ════════════════════════════════════════
 const ROMAN = ['I', 'II', 'III'];
 
-function generateIdeas() {
+function renderIdeas(picks) {
   const wrap = document.getElementById('ideas-wrap');
   const list = document.getElementById('ideas-list');
-
-  // hide first so animations replay on repeat clicks
   wrap.classList.add('hidden');
   list.innerHTML = '';
-
-  const picks = [...IDEAS].sort(() => Math.random() - .5).slice(0, 3);
-
   picks.forEach((idea, i) => {
     const card = document.createElement('div');
     card.className = 'idea-card';
     card.dataset.num = ROMAN[i];
+    // Sanitize to avoid XSS from AI output
+    const safe = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     card.innerHTML = `
       <span class="cc tl"></span><span class="cc tr"></span>
       <span class="cc bl"></span><span class="cc br"></span>
-      <div class="idea-name">${idea.name}</div>
-      <div class="idea-body">${idea.desc}</div>
+      <div class="idea-name">${safe(idea.name)}</div>
+      <div class="idea-body">${safe(idea.desc)}</div>
       <div class="audience-label">✦ &nbsp; Target Readership</div>
-      <div class="audience-text">${idea.audience}</div>
+      <div class="audience-text">${safe(idea.audience)}</div>
     `;
     list.appendChild(card);
   });
-
-  // double rAF ensures animation re-triggers on re-click
   requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.remove('hidden')));
+}
+
+async function generateIdeas() {
+  const btn     = document.getElementById('btn-generate');
+  const caption = document.getElementById('gen-caption');
+  const apiKey  = getApiKey();
+
+  if (!apiKey) {
+    // Fallback: local pool
+    const picks = [...IDEAS].sort(() => Math.random() - .5).slice(0, 3);
+    renderIdeas(picks);
+    return;
+  }
+
+  // Loading state
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Consulting the Muse';
+  caption.textContent = 'The AI engine is composing fresh notions…';
+
+  const prompt = `You are a creative product ideation engine. Generate exactly 3 genuinely original, creative, and interesting app ideas. Each must be distinct from common apps. Respond ONLY with a valid JSON array — no markdown, no explanation, just the raw JSON.
+
+Format:
+[
+  {
+    "name": "App Name",
+    "desc": "2-3 sentence description of what the app does and why it is interesting.",
+    "audience": "Specific target audience description with age range and characteristics."
+  },
+  ...
+]`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5',
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const raw  = data.content?.[0]?.text || '';
+
+    // Extract JSON array from the response
+    const match = raw.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('Malformed response from AI engine.');
+
+    const picks = JSON.parse(match[0]);
+    if (!Array.isArray(picks) || picks.length < 3) throw new Error('Unexpected response shape.');
+
+    renderIdeas(picks.slice(0, 3));
+
+  } catch (err) {
+    caption.textContent = `The engine encountered a difficulty: ${err.message} — falling back to the pre-set repertoire.`;
+    const picks = [...IDEAS].sort(() => Math.random() - .5).slice(0, 3);
+    renderIdeas(picks);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'Illuminate My Mind';
+    setTimeout(() => { caption.textContent = 'Press the button to receive three freshly-minted app concepts'; }, 5000);
+  }
 }
 
 // ════════════════════════════════════════
@@ -890,6 +1102,7 @@ function generateIdeas() {
 (function init() {
   const s = getSession();
   if (s) enterMain(s.name);
+  updateApiToggleLabel();
 })();
 
 // Enter key support
